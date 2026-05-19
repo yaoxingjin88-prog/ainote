@@ -1,0 +1,83 @@
+:root {
+  /* 颜色调色板 */
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-success-400: #4ade80;
+  --color-success-500: #22c55e;
+  --color-warning-500: #f59e0b;
+  --color-danger-400: #f87171;
+  --color-danger-500: #ef4444;
+  --color-purple-400: #a78bfa;
+  --accent-blue: #3b82f6;
+  --accent-purple: #8b5cf6;
+
+  /* 间距 (4px网格) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* 阴影 */
+  --shadow-avatar: 0 4px 15px rgba(0, 0, 0, 0.3);
+  --shadow-glow-green: 0 0 6px var(--color-success-400);
+
+  /* 字体 */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-2xl: 22px;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --leading-snug: 1.375;
+
+  /* 过渡 */
+  --transition-all: all 0.3s;
+  --transition-colors: background-color 0.3s, border-color 0.3s;
+  --transition-opacity: opacity 0.3s;
+
+  /* 布局 */
+  --content-max-width: 1400px;
+
+  /* 主题 (默认暗色，会被 Layout.vue 覆盖) */
+  --bg-page: #0b0f19;
+  --bg-card: rgba(30, 41, 59, 0.6);
+  --card-bg: rgba(30, 41, 59, 0.6);
+  --popover-bg: #1e293b;
+  --bg-item: rgba(255, 255, 255, 0.03);
+  --bg-item-hover: rgba(255, 255, 255, 0.06);
+  --bg-item-active: rgba(59, 130, 246, 0.05);
+  --input-bg: rgba(15, 23, 42, 0.6);
+  --input-bg-disabled: rgba(15, 23, 42, 0.4);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color-hover: rgba(255, 255, 255, 0.15);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-muted: #64748b;
+}
+
+:root.light {
+  --bg-page: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --popover-bg: #ffffff;
+  --bg-item: rgba(0, 0, 0, 0.02);
+  --bg-item-hover: rgba(0, 0, 0, 0.04);
+  --bg-item-active: rgba(59, 130, 246, 0.05);
+  --input-bg: rgba(241, 245, 249, 0.8);
+  --input-bg-disabled: rgba(226, 232, 240, 0.6);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-color-hover: rgba(0, 0, 0, 0.12);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-muted: #64748b;
+}
