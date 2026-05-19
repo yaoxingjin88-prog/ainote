@@ -243,6 +243,7 @@ const resetSendCode = async () => {
 
   resetSendingCode.value = true
   try {
+    await authApi.checkEmail(resetForm.email)
     await authApi.sendEmailCode(resetForm.email)
     ElMessage.success('验证码已发送，请查收邮件')
     resetCountdown.value = 60

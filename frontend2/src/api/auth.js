@@ -27,5 +27,9 @@ export const authApi = {
 
   resetPassword(data) {
     return request.post('/auth/reset-password', data)
+  },
+
+  checkEmail(email) {
+    return request.post('/auth/check-email', { email })
   }
 }

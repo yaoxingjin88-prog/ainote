@@ -507,6 +507,24 @@ router.post('/gitee/callback', async (req, res) => {
   }
 });
 
+// 检查邮箱是否已注册
+router.post('/check-email', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ code: 400, message: '邮箱不能为空' });
+    }
+    const [users] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (users.length === 0) {
+      return res.status(404).json({ code: 404, message: '该邮箱未注册' });
+    }
+    res.json({ code: 200, message: '邮箱已注册' });
+  } catch (err) {
+    console.error('检查邮箱错误:', err);
+    res.status(500).json({ code: 500, message: '服务器错误' });
+  }
+});
+
 // 重置密码接口
 router.post('/reset-password', async (req, res) => {
   try {
