@@ -13,6 +13,8 @@ const formData = ref({
   title: '',
   remind_at: null
 })
+const showDeleteConfirm = ref(false)
+const deleteReminderId = ref(null)
 
 onMounted(async () => {
   await fetchUserProfile()
@@ -74,9 +76,16 @@ const handleSubmit = async () => {
   }
 }
 
-const deleteReminder = async (id) => {
+const openDeleteConfirm = (id) => {
+  deleteReminderId.value = id
+  showDeleteConfirm.value = true
+}
+
+const handleDeleteConfirm = async () => {
+  if (!deleteReminderId.value) return
   try {
-    await deleteTodo(id)
+    await deleteTodo(deleteReminderId.value)
+    showDeleteConfirm.value = false
     ElMessage.success('删除成功')
     loadReminders()
   } catch (error) {
@@ -102,6 +111,9 @@ const formatTime = (dateStr) => {
 
     <ElCard>
       <ElTable :data="reminders" :loading="loading" border stripe>
+        <template #empty>
+          <el-empty description="暂无提醒" :image-size="80" />
+        </template>
         <ElTableColumn prop="title" label="提醒内容" />
         <ElTableColumn label="提醒时间" width="220">
           <template #default="scope">
@@ -111,7 +123,7 @@ const formatTime = (dateStr) => {
         <ElTableColumn label="操作" width="190">
           <template #default="scope">
             <ElButton size="small" type="primary" @click="openEditModal(scope.row)">编辑</ElButton>
-            <ElButton size="small" type="danger" @click="deleteReminder(scope.row.id)">删除</ElButton>
+            <ElButton size="small" type="danger" @click="openDeleteConfirm(scope.row.id)">删除</ElButton>
           </template>
         </ElTableColumn>
       </ElTable>
@@ -135,6 +147,14 @@ const formatTime = (dateStr) => {
       <template #footer>
         <ElButton @click="showModal = false">取消</ElButton>
         <ElButton type="primary" @click="handleSubmit">确定</ElButton>
+      </template>
+    </ElDialog>
+
+    <ElDialog title="确认删除" v-model="showDeleteConfirm">
+      <p>确定要删除该提醒吗？此操作无法撤销。</p>
+      <template #footer>
+        <ElButton @click="showDeleteConfirm = false">取消</ElButton>
+        <ElButton type="danger" @click="handleDeleteConfirm">确定删除</ElButton>
       </template>
     </ElDialog>
   </div>

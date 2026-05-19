@@ -74,6 +74,10 @@ const openEditModal = (category) => {
 }
 
 const handleSubmit = async () => {
+  if (!formData.value.name || !formData.value.name.trim()) {
+    ElMessage.warning('请输入分类名称')
+    return
+  }
   try {
     const data = {
       userId: user.id,
@@ -118,6 +122,9 @@ const handleDeleteConfirm = async () => {
 
     <ElCard class="content-card">
       <ElTable :data="categories" border stripe :loading="loading">
+        <template #empty>
+          <el-empty description="暂无分类" :image-size="80" />
+        </template>
         <ElTableColumn prop="id" label="ID" width="80">
           <template #default="scope">
             {{ scope.$index + 1 }}
@@ -166,6 +173,9 @@ const handleDeleteConfirm = async () => {
 
     <ElDialog :title="selectedCategory?.name + ' - 笔记列表'" v-model="showNotesDialog" width="800px">
       <ElTable :data="notes" border stripe>
+        <template #empty>
+          <el-empty description="该分类暂无笔记" :image-size="80" />
+        </template>
         <ElTableColumn prop="id" label="ID" width="80" />
         <ElTableColumn prop="title" label="标题" />
         <ElTableColumn prop="content" label="内容" show-overflow-tooltip />

@@ -146,6 +146,9 @@ const formatTime = (dateStr) => {
 
     <ElCard>
       <ElTable :data="todos" :loading="loading" border stripe>
+        <template #empty>
+          <el-empty description="暂无待办事项" :image-size="80" />
+        </template>
         <ElTableColumn prop="title" label="任务内容" />
         <ElTableColumn prop="priority" label="优先级" width="120">
           <template #default="scope">

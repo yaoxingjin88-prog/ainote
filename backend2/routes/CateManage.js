@@ -79,9 +79,10 @@ router.post('/add', async (req, res) => {
 router.put('/update/:id', async (req, res) => {
     try {
         const { id } = req.params
-        const userId = parseInt(req.query.userId)
-        const name = req.query.name
-        const parent_id = req.query.parent_id !== undefined ? parseInt(req.query.parent_id) : undefined
+        const userId = parseInt(req.body.userId || req.query.userId)
+        const name = req.body.name || req.query.name
+        const parent_id = (req.body.parent_id !== undefined ? parseInt(req.body.parent_id) : undefined)
+            ?? (req.query.parent_id !== undefined ? parseInt(req.query.parent_id) : undefined)
 
         if (!userId || Number.isNaN(userId)) {
             return res.status(400).send({ status: 1, message: '缺少 userId 参数' })

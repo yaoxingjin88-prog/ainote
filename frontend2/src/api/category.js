@@ -19,7 +19,7 @@ export function createCategory(data) {
   return request({
     url: '/catemanage/add',
     method: 'post',
-    params: data
+    data
   })
 }
 
@@ -32,7 +32,7 @@ export function updateCategory(id, data) {
   return request({
     url: `/catemanage/update/${id}`,
     method: 'put',
-    params: data
+    data
   })
 }
 

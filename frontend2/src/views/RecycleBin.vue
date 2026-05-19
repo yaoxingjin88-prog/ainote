@@ -8,6 +8,7 @@ const { user, fetchUserProfile } = useUserProfile()
 const deletedItems = ref([])
 const loading = ref(false)
 const showRestoreDialog = ref(false)
+const showDeleteDialog = ref(false)
 const selectedItem = ref(null)
 
 onMounted(async () => {
@@ -52,10 +53,17 @@ const confirmRestore = async () => {
   }
 }
 
-const permanentlyDelete = async (item) => {
+const openDeleteDialog = (item) => {
+  selectedItem.value = item
+  showDeleteDialog.value = true
+}
+
+const confirmDelete = async () => {
+  if (!selectedItem.value) return
   try {
-    await deleteItemPermanently(item.id, user.id, item.type)
+    await deleteItemPermanently(selectedItem.value.id, user.id, selectedItem.value.type)
     ElMessage.success('永久删除成功')
+    showDeleteDialog.value = false
     loadDeletedItems()
   } catch (error) {
     console.error('删除失败', error)
@@ -70,6 +78,9 @@ const permanentlyDelete = async (item) => {
 
     <ElCard>
       <ElTable :data="deletedItems" :loading="loading" border stripe>
+        <template #empty>
+          <el-empty description="回收站为空" :image-size="80" />
+        </template>
         <ElTableColumn prop="title" label="标题" />
         <ElTableColumn label="类型" width="100">
           <template #default="scope">
@@ -86,7 +97,7 @@ const permanentlyDelete = async (item) => {
         <ElTableColumn label="操作" width="220">
           <template #default="scope">
             <ElButton size="small" type="primary" @click="restoreItemAction(scope.row)">恢复</ElButton>
-            <ElButton size="small" type="danger" @click="permanentlyDelete(scope.row)">永久删除</ElButton>
+            <ElButton size="small" type="danger" @click="openDeleteDialog(scope.row)">永久删除</ElButton>
           </template>
         </ElTableColumn>
       </ElTable>
@@ -97,6 +108,14 @@ const permanentlyDelete = async (item) => {
       <template #footer>
         <ElButton @click="showRestoreDialog = false">取消</ElButton>
         <ElButton type="primary" @click="confirmRestore">确定</ElButton>
+      </template>
+    </ElDialog>
+
+    <ElDialog title="确认永久删除" v-model="showDeleteDialog">
+      <p>确定要永久删除 "{{ selectedItem?.title }}" 吗？此操作无法恢复。</p>
+      <template #footer>
+        <ElButton @click="showDeleteDialog = false">取消</ElButton>
+        <ElButton type="danger" @click="confirmDelete">确定删除</ElButton>
       </template>
     </ElDialog>
   </div>

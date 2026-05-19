@@ -45,8 +45,8 @@ const loadStorage = async () => {
   loadingStorage.value = true
   try {
     const res = await getStorageInfo()
-    if (res.code === 200) {
-      storage.value = res.data
+    if (res && res.total !== undefined) {
+      storage.value = res
     }
   } catch (error) {
     console.error('获取存储信息失败:', error)

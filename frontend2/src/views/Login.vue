@@ -19,7 +19,8 @@ let countdownTimer = null
 const loginForm = reactive({
   email: '',
   password: '',
-  code: ''
+  code: '',
+  rememberMe: false
 })
 
 const registerForm = reactive({
@@ -42,6 +43,11 @@ const loadCaptcha = async () => {
 
 onMounted(() => {
   loadCaptcha()
+  const savedEmail = localStorage.getItem('remembered_email')
+  if (savedEmail) {
+    loginForm.email = savedEmail
+    loginForm.rememberMe = true
+  }
 })
 
 onUnmounted(() => {
@@ -152,6 +158,11 @@ const handleLogin = async () => {
 
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(data.user))
+      if (loginForm.rememberMe) {
+        localStorage.setItem('remembered_email', loginForm.email)
+      } else {
+        localStorage.removeItem('remembered_email')
+      }
       ElMessage.success('登录成功')
       router.push('/')
     } catch (error) {
@@ -197,6 +208,10 @@ const toggleMode = () => {
     countdownTimer = null
   }
   countdown.value = 0
+}
+
+const handleForgotPassword = () => {
+  ElMessage.info('请联系管理员重置密码')
 }
 
 const handleSocial = (provider) => {
@@ -336,8 +351,8 @@ const handleSocial = (provider) => {
               </el-form-item>
 
               <div class="form-options">
-                <el-checkbox>记住我</el-checkbox>
-                <a class="forgot-link">忘记密码?</a>
+                <el-checkbox v-model="loginForm.rememberMe">记住我</el-checkbox>
+                <a class="forgot-link" @click="handleForgotPassword">忘记密码?</a>
               </div>
 
               <el-button
