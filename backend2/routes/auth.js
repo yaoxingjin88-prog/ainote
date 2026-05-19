@@ -507,4 +507,40 @@ router.post('/gitee/callback', async (req, res) => {
   }
 });
 
+// 重置密码接口
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { email, code, newPassword } = req.body;
+
+    if (!email || !code || !newPassword) {
+      return res.status(400).json({ code: 400, message: '邮箱、验证码和新密码不能为空' });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ code: 400, message: '密码长度至少6位' });
+    }
+
+    // 邮箱验证码校验
+    const verifyResult = verifyEmailCode(email, code);
+    if (!verifyResult.success) {
+      return res.status(400).json({ code: 400, message: verifyResult.message });
+    }
+
+    // 检查邮箱是否存在
+    const [users] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (users.length === 0) {
+      return res.status(404).json({ code: 404, message: '该邮箱未注册' });
+    }
+
+    // 加密新密码并更新
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await pool.query('UPDATE users SET password = ? WHERE email = ?', [hashedPassword, email]);
+
+    res.json({ code: 200, message: '密码重置成功，请使用新密码登录' });
+  } catch (err) {
+    console.error('重置密码错误:', err);
+    res.status(500).json({ code: 500, message: '服务器错误', error: err.message });
+  }
+});
+
 module.exports = router;

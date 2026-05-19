@@ -23,5 +23,9 @@ export const authApi = {
 
   giteeCallback(code) {
     return request.post('/auth/gitee/callback', { code })
+  },
+
+  resetPassword(data) {
+    return request.post('/auth/reset-password', data)
   }
 }

@@ -31,6 +31,20 @@ const registerForm = reactive({
   emailCode: ''
 })
 
+// 忘记密码相关状态
+const showResetDialog = ref(false)
+const resetStep = ref(1)
+const resetLoading = ref(false)
+const resetSendingCode = ref(false)
+const resetCountdown = ref(0)
+let resetCountdownTimer = null
+const resetForm = reactive({
+  email: '',
+  code: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
 const loadCaptcha = async () => {
   try {
     const data = await getCaptcha()
@@ -52,6 +66,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (countdownTimer) clearInterval(countdownTimer)
+  if (resetCountdownTimer) clearInterval(resetCountdownTimer)
 })
 
 const sendEmailCode = async () => {
@@ -211,7 +226,90 @@ const toggleMode = () => {
 }
 
 const handleForgotPassword = () => {
-  ElMessage.info('请联系管理员重置密码')
+  resetStep.value = 1
+  resetForm.email = ''
+  resetForm.code = ''
+  resetForm.newPassword = ''
+  resetForm.confirmPassword = ''
+  showResetDialog.value = true
+}
+
+const resetSendCode = async () => {
+  if (!resetForm.email) {
+    ElMessage.warning('请输入邮箱')
+    return
+  }
+  if (resetSendingCode.value || resetCountdown.value > 0) return
+
+  resetSendingCode.value = true
+  try {
+    await authApi.sendEmailCode(resetForm.email)
+    ElMessage.success('验证码已发送，请查收邮件')
+    resetCountdown.value = 60
+    resetCountdownTimer = setInterval(() => {
+      resetCountdown.value--
+      if (resetCountdown.value <= 0) {
+        clearInterval(resetCountdownTimer)
+        resetCountdownTimer = null
+      }
+    }, 1000)
+  } catch (error) {
+    ElMessage.error(error.message || '发送失败，请稍后重试')
+  } finally {
+    resetSendingCode.value = false
+  }
+}
+
+const resetNextStep = () => {
+  if (resetStep.value === 1) {
+    if (!resetForm.email) {
+      ElMessage.warning('请输入邮箱')
+      return
+    }
+    resetStep.value = 2
+  } else if (resetStep.value === 2) {
+    if (!resetForm.code) {
+      ElMessage.warning('请输入验证码')
+      return
+    }
+    resetStep.value = 3
+  }
+}
+
+const resetPrevStep = () => {
+  if (resetStep.value > 1) resetStep.value--
+}
+
+const handleResetPassword = async () => {
+  if (!resetForm.newPassword || !resetForm.confirmPassword) {
+    ElMessage.warning('请填写新密码')
+    return
+  }
+  if (resetForm.newPassword.length < 6) {
+    ElMessage.warning('密码长度至少6位')
+    return
+  }
+  if (resetForm.newPassword !== resetForm.confirmPassword) {
+    ElMessage.warning('两次输入的密码不一致')
+    return
+  }
+
+  resetLoading.value = true
+  try {
+    await authApi.resetPassword({
+      email: resetForm.email,
+      code: resetForm.code,
+      newPassword: resetForm.newPassword
+    })
+    ElMessage.success('密码重置成功，请使用新密码登录')
+    showResetDialog.value = false
+    loginForm.email = resetForm.email
+    loginForm.password = ''
+  } catch (error) {
+    ElMessage.error(error.message || '重置失败，请重试')
+  } finally {
+    resetLoading.value = false
+  }
 }
 
 const handleSocial = (provider) => {
@@ -504,6 +602,79 @@ const handleSocial = (provider) => {
         </div>
       </div>
     </div>
+
+    <!-- 忘记密码弹窗 -->
+    <el-dialog v-model="showResetDialog" title="重置密码" width="420px" :close-on-click-modal="false">
+      <!-- 步骤条 -->
+      <el-steps :active="resetStep" finish-status="success" align-center style="margin-bottom: 24px">
+        <el-step title="验证邮箱" />
+        <el-step title="输入验证码" />
+        <el-step title="设置新密码" />
+      </el-steps>
+
+      <!-- 步骤1：输入邮箱 -->
+      <div v-if="resetStep === 1">
+        <el-input
+          v-model="resetForm.email"
+          placeholder="请输入注册邮箱"
+          :prefix-icon="Message"
+          size="large"
+        />
+      </div>
+
+      <!-- 步骤2：输入验证码 -->
+      <div v-if="resetStep === 2">
+        <p style="color: var(--text-secondary); font-size: 13px; margin: 0 0 12px 0">
+          验证码已发送至 {{ resetForm.email }}
+        </p>
+        <div class="email-code-row">
+          <el-input
+            v-model="resetForm.code"
+            placeholder="请输入6位验证码"
+            :prefix-icon="Key"
+            size="large"
+            maxlength="6"
+          />
+          <el-button
+            class="code-btn"
+            size="large"
+            :disabled="resetCountdown > 0"
+            :loading="resetSendingCode"
+            @click="resetSendCode"
+          >
+            {{ resetCountdown > 0 ? `${resetCountdown}s` : '获取验证码' }}
+          </el-button>
+        </div>
+      </div>
+
+      <!-- 步骤3：设置新密码 -->
+      <div v-if="resetStep === 3" style="display: flex; flex-direction: column; gap: 16px">
+        <el-input
+          v-model="resetForm.newPassword"
+          type="password"
+          placeholder="请输入新密码（至少6位）"
+          :prefix-icon="Lock"
+          size="large"
+          show-password
+        />
+        <el-input
+          v-model="resetForm.confirmPassword"
+          type="password"
+          placeholder="请确认新密码"
+          :prefix-icon="Lock"
+          size="large"
+          show-password
+        />
+      </div>
+
+      <template #footer>
+        <el-button v-if="resetStep > 1" @click="resetPrevStep">上一步</el-button>
+        <el-button v-if="resetStep < 3" type="primary" @click="resetNextStep">下一步</el-button>
+        <el-button v-if="resetStep === 3" type="primary" :loading="resetLoading" @click="handleResetPassword">
+          确认重置
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
