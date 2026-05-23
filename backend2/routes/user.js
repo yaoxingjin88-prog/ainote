@@ -254,14 +254,15 @@ router.get('/storage', authenticateToken, async (req, res) => {
       return res.status(404).json({ message: '用户不存在' });
     }
     
-    const { total_storage, used_storage } = rows[0];
+    const total_storage = rows[0].total_storage || 10737418240;
+    const used_storage = rows[0].used_storage || 0;
     const remaining = total_storage - used_storage;
-    
+
     // 转换为GB并计算百分比
     const totalGB = (total_storage / (1024 * 1024 * 1024)).toFixed(2);
     const usedGB = (used_storage / (1024 * 1024 * 1024)).toFixed(2);
     const remainingGB = (remaining / (1024 * 1024 * 1024)).toFixed(2);
-    const percentage = Math.round((used_storage / total_storage) * 100);
+    const percentage = total_storage > 0 ? Math.round((used_storage / total_storage) * 100) : 0;
     
     res.json({
       code: 200,

@@ -23,7 +23,8 @@ async function addUsedStorage(userId, size) {
       throw new Error('用户不存在');
     }
 
-    const { total_storage, used_storage } = rows[0];
+    const total_storage = rows[0].total_storage || 10737418240;
+    const used_storage = rows[0].used_storage || 0;
 
     // 检查是否超出总空间
     if (used_storage + size > total_storage) {
@@ -68,7 +69,8 @@ async function reduceUsedStorage(userId, size) {
       throw new Error('用户不存在');
     }
 
-    const { total_storage, used_storage } = rows[0];
+    const total_storage = rows[0].total_storage || 10737418240;
+    const used_storage = rows[0].used_storage || 0;
 
     // 确保不会减到负数
     const newUsed = Math.max(0, used_storage - size);
@@ -109,7 +111,8 @@ async function hasEnoughStorage(userId, requiredSize) {
       return false;
     }
 
-    const { total_storage, used_storage } = rows[0];
+    const total_storage = rows[0].total_storage || 10737418240;
+    const used_storage = rows[0].used_storage || 0;
     return (total_storage - used_storage) >= requiredSize;
   } catch (error) {
     console.error('检查存储空间失败:', error);
@@ -133,14 +136,15 @@ async function getStorageInfo(userId) {
       throw new Error('用户不存在');
     }
 
-    const { total_storage, used_storage } = rows[0];
+    const total_storage = rows[0].total_storage || 10737418240;
+    const used_storage = rows[0].used_storage || 0;
     const remaining = total_storage - used_storage;
 
     return {
       total: total_storage,
       used: used_storage,
       remaining: remaining,
-      percentage: Math.round((used_storage / total_storage) * 100)
+      percentage: total_storage > 0 ? Math.round((used_storage / total_storage) * 100) : 0
     };
   } catch (error) {
     console.error('获取存储信息失败:', error);

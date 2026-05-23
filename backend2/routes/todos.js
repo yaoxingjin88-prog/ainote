@@ -166,23 +166,21 @@ router.delete('/todos/:id', async (req, res) => {
 
 router.post('/pomodoro', async (req, res) => {
     try {
-        const userId = parseInt(req.query.userId) || 0
-        const duration = parseInt(req.query.duration)
-        const date = new Date().toISOString().slice(0, 10)
+        const userId = parseInt(req.query.userId || req.body?.userId) || 0
+        const duration = parseInt(req.query.duration || req.body?.duration)
+        const date = req.body?.date || req.query.date || new Date().toISOString().slice(0, 10)
 
-        if (typeof duration !== 'number' || Number.isNaN(duration)) {
-            return res.status(400).send({ status: 1, message: '缺少 duration 参数' })
+        if (!userId) {
+            return res.status(400).send({ status: 1, message: '缺少 userId 参数' })
         }
 
-        const sql = 'INSERT INTO pomodoro_record SET ?'
-        const record = {
-            user_id: userId,
-            duration,
-            date
+        if (!duration || Number.isNaN(duration) || duration <= 0) {
+            return res.status(400).send({ status: 1, message: '专注时长必须大于0' })
         }
 
-        const [results] = await db.query(sql, record)
-        res.send({ status: 0, message: '专注记录已保存' })
+        const sql = 'INSERT INTO pomodoro_record (user_id, duration, date) VALUES (?, ?, ?)'
+        const [results] = await db.query(sql, [userId, duration, date])
+        res.send({ status: 0, message: '专注记录已保存', data: { id: results.insertId } })
     } catch (err) {
         return res.status(500).send({ status: 1, message: err.message || err })
     }
@@ -213,6 +211,58 @@ router.get('/pomodoro/stats', async (req, res) => {
             message: '获取统计数据成功',
             data: results
         })
+    } catch (err) {
+        return res.status(500).send({ status: 1, message: err.message || err })
+    }
+})
+
+router.get('/pomodoro/history', async (req, res) => {
+    try {
+        const userId = parseInt(req.query.userId) || 0
+
+        const sql = `
+            SELECT id, duration, created_at, note
+            FROM pomodoro_record
+            WHERE user_id = ?
+            ORDER BY created_at DESC
+            LIMIT 50
+        `
+
+        const [results] = await db.query(sql, userId)
+        res.send({
+            status: 0,
+            data: results
+        })
+    } catch (err) {
+        return res.status(500).send({ status: 1, message: err.message || err })
+    }
+})
+
+router.delete('/pomodoro/:id', async (req, res) => {
+    try {
+        const { id } = req.params
+        const [result] = await db.query('DELETE FROM pomodoro_record WHERE id = ?', [id])
+        if (result.affectedRows === 0) {
+            return res.send({ status: 1, message: '记录不存在' })
+        }
+        res.send({ status: 0, message: '删除成功' })
+    } catch (err) {
+        return res.status(500).send({ status: 1, message: err.message || err })
+    }
+})
+
+router.put('/pomodoro/:id/note', async (req, res) => {
+    try {
+        const { id } = req.params
+        const { note } = req.body
+
+        const sql = 'UPDATE pomodoro_record SET note = ? WHERE id = ?'
+        const [result] = await db.query(sql, [note || null, id])
+
+        if (result.affectedRows === 0) {
+            return res.send({ status: 1, message: '记录不存在' })
+        }
+        res.send({ status: 0, message: '备注更新成功' })
     } catch (err) {
         return res.status(500).send({ status: 1, message: err.message || err })
     }

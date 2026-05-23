@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password` varchar(255) NOT NULL COMMENT '加密密码',
   `nickname` varchar(50) DEFAULT NULL COMMENT '昵称',
   `avatar` varchar(500) DEFAULT NULL COMMENT '头像URL',
+  `total_storage` bigint DEFAULT 10737418240 COMMENT '总存储空间（字节），默认10GB',
+  `used_storage` bigint DEFAULT 0 COMMENT '已用存储空间（字节）',
   `created_at` timestamp DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
   `updated_at` timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),
@@ -41,13 +43,41 @@ CREATE TABLE IF NOT EXISTS `notes` (
   `user_id` int NOT NULL COMMENT '用户ID',
   `title` varchar(255) NOT NULL COMMENT '笔记标题',
   `content` text COMMENT '笔记内容',
+  `content_type` enum('markdown','rich_text') DEFAULT 'markdown' COMMENT '内容类型',
   `category_id` int DEFAULT 0 COMMENT '所属分类ID，对应categories表的id',
+  `is_favorite` tinyint(1) DEFAULT 0 COMMENT '收藏标记：0=未收藏，1=已收藏',
+  `is_pinned` tinyint(1) DEFAULT 0 COMMENT '置顶标记：0=未置顶，1=已置顶',
+  `status` enum('draft','published') DEFAULT 'draft' COMMENT '状态：草稿/已发布',
   `is_deleted` tinyint(1) DEFAULT 0 COMMENT '回收站标记：0=正常，1=已删除(在回收站)',
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `deleted_at` datetime DEFAULT NULL COMMENT '回收时间',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记表';
+
+-- ----------------------------
+-- 标签表
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS `tags` (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '标签ID，主键，自增',
+  `user_id` int NOT NULL COMMENT '用户ID',
+  `name` varchar(50) NOT NULL COMMENT '标签名称',
+  `color` varchar(20) DEFAULT '#3b82f6' COMMENT '标签颜色',
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_tag` (`user_id`,`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签表';
+
+-- ----------------------------
+-- 笔记-标签关联表
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS `note_tags` (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键，自增',
+  `note_id` int NOT NULL COMMENT '笔记ID',
+  `tag_id` int NOT NULL COMMENT '标签ID',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_note_tag` (`note_id`,`tag_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记标签关联表';
 
 -- ----------------------------
 -- 待办事项表
@@ -111,8 +141,17 @@ INSERT INTO `categories` VALUES (6, '学习', 0, 1, '2026-05-13 22:02:34');
 INSERT INTO `categories` VALUES (9, '学的东西', 0, 1, '2026-05-14 09:26:24');
 
 -- 笔记表测试数据
-INSERT INTO `notes` VALUES (1, 1, '周一日报', '今天完成了登录页面', 1, 0, '2026-05-12 17:14:59', '2026-05-14 09:42:42', NULL);
-INSERT INTO `notes` VALUES (2, 1, '购物清单', '牛奶, 面包, 鸡蛋', 2, 0, '2026-05-12 17:14:59', '2026-05-14 09:42:47', NULL);
+INSERT INTO `notes` VALUES (1, 1, '周一日报', '今天完成了登录页面', 'markdown', 1, 0, 0, 'published', 0, '2026-05-12 17:14:59', '2026-05-14 09:42:42', NULL);
+INSERT INTO `notes` VALUES (2, 1, '购物清单', '牛奶, 面包, 鸡蛋', 'markdown', 2, 1, 0, 'published', 0, '2026-05-12 17:14:59', '2026-05-14 09:42:47', NULL);
+
+-- 标签表测试数据
+INSERT INTO `tags` VALUES (1, 1, '工作', '#3b82f6', '2026-05-12 17:14:59');
+INSERT INTO `tags` VALUES (2, 1, '生活', '#10b981', '2026-05-12 17:14:59');
+INSERT INTO `tags` VALUES (3, 1, '重要', '#ef4444', '2026-05-13 10:00:00');
+
+-- 笔记标签关联测试数据
+INSERT INTO `note_tags` VALUES (1, 1, 1);
+INSERT INTO `note_tags` VALUES (2, 2, 2);
 
 -- 待办事项测试数据
 INSERT INTO `todo` VALUES (1, 1, '完成项目需求文档编写', 0, 2, NULL, '2026-05-13 20:24:58', NULL, NULL);

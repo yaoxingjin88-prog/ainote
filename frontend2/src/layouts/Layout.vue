@@ -1,15 +1,15 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { useTheme } from '../stores/theme'
 import { getUserProfile } from '../api/user'
-import { getDueReminders } from '../api/todo'
+import { getDueReminders, updateTodoStatus } from '../api/todo'
 import {
   User, Setting,
   Bell, Moon, Sunny, SwitchButton,
   FullScreen, Aim,
-  FolderOpened, TrendCharts, Timer, Delete, List
+  FolderOpened, TrendCharts, Timer, Delete, List, Document, Calendar
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -25,10 +25,24 @@ const user = ref({
 const isFullscreen = ref(false)
 const notifications = ref([])
 const showNotifications = ref(false)
+const menuSearch = ref('')
 let pollTimer = null
+
+const currentDate = ref('')
+const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+
+const updateDate = () => {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
+  const date = now.getDate()
+  const day = weekDays[now.getDay()]
+  currentDate.value = `${year}年${month}月${date}日 ${day}`
+}
 
 const menuItems = [
   { path: '/data-analysis', name: '数据分析', icon: TrendCharts },
+  { path: '/notes', name: '智能笔记', icon: Document },
   { path: '/category-manage', name: '分类管理', icon: FolderOpened },
   { path: '/todo-list', name: '待办事项', icon: List },
   { path: '/reminder', name: '提醒', icon: Bell },
@@ -37,6 +51,15 @@ const menuItems = [
   { path: '/recycle-bin', name: '回收站', icon: Delete },
   { path: '/settings', name: '系统偏好', icon: Setting },
 ]
+
+const filteredMenuItems = computed(() => {
+  const keyword = menuSearch.value.trim().toLowerCase()
+  if (!keyword) return menuItems
+  return menuItems.filter(item =>
+    item.name.toLowerCase().includes(keyword) ||
+    item.path.toLowerCase().includes(keyword)
+  )
+})
 
 const formatTime = (dateStr) => {
   if (!dateStr) return ''
@@ -55,7 +78,15 @@ const fetchNotifications = async () => {
   }
 }
 
-const goToReminder = () => {
+const goToReminder = async (item) => {
+  if (item && item.id) {
+    try {
+      await updateTodoStatus(item.id, 1)
+      notifications.value = notifications.value.filter(n => n.id !== item.id)
+    } catch (error) {
+      console.error('标记已读失败:', error)
+    }
+  }
   showNotifications.value = false
   router.push('/reminder')
 }
@@ -95,9 +126,19 @@ const fetchUserInfo = async () => {
   try {
     const data = await getUserProfile()
     user.value = data
+    const cachedUser = JSON.parse(localStorage.getItem('user') || '{}')
+    localStorage.setItem('user', JSON.stringify({ ...cachedUser, ...data }))
   } catch (error) {
     console.error('获取用户信息失败:', error)
   }
+}
+
+const getAvatarUrl = () => {
+  if (user.value.avatar) {
+    const base = user.value.avatar.startsWith('http') ? user.value.avatar : `http://localhost:3000${user.value.avatar}`
+    return `${base}?t=${encodeURIComponent(user.value.avatar)}`
+  }
+  return `https://placehold.co/100x100/1e293b/ffffff?text=${user.value.nickname?.charAt(0) || '?'}`
 }
 
 onMounted(() => {
@@ -107,6 +148,7 @@ onMounted(() => {
     pollTimer = setInterval(fetchNotifications, 30000)
   })
   document.addEventListener('fullscreenchange', handleFullscreenChange)
+  updateDate()
 })
 
 onUnmounted(() => {
@@ -127,8 +169,16 @@ onUnmounted(() => {
       </div>
 
       <nav class="sidebar-nav">
+        <div class="menu-search">
+          <el-input
+            v-model="menuSearch"
+            size="small"
+            placeholder="搜索菜单"
+            clearable
+          />
+        </div>
         <router-link
-          v-for="item in menuItems"
+          v-for="item in filteredMenuItems"
           :key="item.path"
           :to="item.path"
           :class="['nav-item', { active: route.path === item.path }]"
@@ -136,13 +186,16 @@ onUnmounted(() => {
           <el-icon :size="18"><component :is="item.icon" /></el-icon>
           <span>{{ item.name }}</span>
         </router-link>
+        <div v-if="filteredMenuItems.length === 0" class="menu-empty">
+          未找到菜单
+        </div>
       </nav>
 
       <div class="sidebar-footer">
         <div class="user-info">
           <img
             class="user-avatar-img"
-            :src="user.avatar ? (user.avatar.startsWith('http') ? user.avatar : `http://localhost:3000${user.avatar}`) : `https://placehold.co/100x100/1e293b/ffffff?text=${user.nickname?.charAt(0) || '?'}`"
+            :src="getAvatarUrl()"
           />
           <div class="user-meta">
             <p class="user-name">{{ user.nickname }}</p>
@@ -166,6 +219,10 @@ onUnmounted(() => {
       <header class="top-header">
         <h1>{{ route.meta?.title || '数据分析' }}</h1>
         <div class="header-actions">
+          <div class="header-date">
+            <el-icon :size="16"><Calendar /></el-icon>
+            <span>{{ currentDate }}</span>
+          </div>
           <el-popover
             placement="bottom-end"
             :width="280"
@@ -187,7 +244,7 @@ onUnmounted(() => {
                   v-for="item in notifications"
                   :key="item.id"
                   class="notification-item"
-                  @click="goToReminder"
+                  @click="goToReminder(item)"
                 >
                   <div class="notification-content">
                     <p class="notification-title">{{ item.title }}</p>
@@ -291,6 +348,28 @@ onUnmounted(() => {
   flex: 1;
   padding: 16px 12px;
   overflow-y: auto;
+}
+
+.menu-search {
+  margin-bottom: 12px;
+}
+
+.menu-search :deep(.el-input__wrapper) {
+  background: var(--input-bg);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--border-color) inset;
+}
+
+.menu-search :deep(.el-input__inner) {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.menu-empty {
+  padding: 12px 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
 }
 
 .nav-item {
@@ -417,6 +496,15 @@ onUnmounted(() => {
   align-items: center;
 }
 
+.header-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-right: 8px;
+}
+
 .icon-btn {
   background: transparent !important;
   border: none !important;
@@ -431,7 +519,7 @@ onUnmounted(() => {
 .content-area {
   flex: 1;
   padding: 16px 24px;
-  overflow-y: hidden;
+  overflow-y: auto;
 }
 
 /* 页面切换动画 */
@@ -518,31 +606,98 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
   .sidebar {
-    width: 64px;
+    width: 100%;
+    height: 64px;
+    order: 2;
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid var(--border-color);
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .sidebar-header {
-    padding: 0;
+    width: 56px;
+    height: 64px;
+    flex-shrink: 0;
+    padding: 0 12px;
     justify-content: center;
+    border-bottom: none;
+    border-right: 1px solid var(--border-color);
   }
 
-  .logo-text {
+  .logo-text,
+  .menu-search,
+  .sidebar-footer {
     display: none;
   }
 
-  .nav-item span,
-  .user-meta {
-    display: none;
+  .sidebar-nav {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .nav-item {
+    min-width: 52px;
+    height: 48px;
+    flex-direction: column;
     justify-content: center;
-    padding: 12px;
+    padding: 6px;
+    margin-bottom: 0;
+    font-size: 10px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .nav-item span {
+    display: block;
+    max-width: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .nav-item .el-icon {
     margin-right: 0;
+  }
+
+  .main-content {
+    order: 1;
+    height: calc(100vh - 64px);
+    min-height: 0;
+  }
+
+  .top-header {
+    height: auto;
+    min-height: 56px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .top-header h1 {
+    font-size: 15px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-date {
+    display: none;
+  }
+
+  .content-area {
+    padding: 12px;
+    overflow-y: auto;
   }
 }
 </style>

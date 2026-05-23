@@ -46,20 +46,20 @@
   /* 布局 */
   --content-max-width: 1400px;
 
-  /* 主题 (默认暗色，会被 Layout.vue 覆盖) */
-  --bg-page: #0b0f19;
-  --bg-card: rgba(30, 41, 59, 0.6);
-  --card-bg: rgba(30, 41, 59, 0.6);
-  --popover-bg: #1e293b;
-  --bg-item: rgba(255, 255, 255, 0.03);
-  --bg-item-hover: rgba(255, 255, 255, 0.06);
+  /* 主题 */
+  --bg-page: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --popover-bg: #ffffff;
+  --bg-item: rgba(0, 0, 0, 0.02);
+  --bg-item-hover: rgba(0, 0, 0, 0.04);
   --bg-item-active: rgba(59, 130, 246, 0.05);
-  --input-bg: rgba(15, 23, 42, 0.6);
-  --input-bg-disabled: rgba(15, 23, 42, 0.4);
-  --border-color: rgba(255, 255, 255, 0.08);
-  --border-color-hover: rgba(255, 255, 255, 0.15);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
+  --input-bg: rgba(241, 245, 249, 0.8);
+  --input-bg-disabled: rgba(226, 232, 240, 0.6);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-color-hover: rgba(0, 0, 0, 0.12);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
   --text-tertiary: #64748b;
   --text-muted: #64748b;
 }
@@ -78,6 +78,24 @@
   --border-color-hover: rgba(0, 0, 0, 0.12);
   --text-primary: #1e293b;
   --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-muted: #64748b;
+}
+
+:root.dark {
+  --bg-page: #0b0f19;
+  --bg-card: rgba(30, 41, 59, 0.6);
+  --card-bg: rgba(30, 41, 59, 0.6);
+  --popover-bg: #1e293b;
+  --bg-item: rgba(255, 255, 255, 0.03);
+  --bg-item-hover: rgba(255, 255, 255, 0.06);
+  --bg-item-active: rgba(59, 130, 246, 0.05);
+  --input-bg: rgba(15, 23, 42, 0.6);
+  --input-bg-disabled: rgba(15, 23, 42, 0.4);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color-hover: rgba(255, 255, 255, 0.15);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
   --text-tertiary: #64748b;
   --text-muted: #64748b;
 }

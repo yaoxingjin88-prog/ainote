@@ -11,6 +11,9 @@ import Pomodoro from '../views/Pomodoro.vue'
 import RecycleBin from '../views/RecycleBin.vue'
 import Reminder from '../views/Reminder.vue'
 import TodoList from '../views/TodoList.vue'
+import NoteList from '../views/NoteList.vue'
+import NoteDetail from '../views/NoteDetail.vue'
+import NoteEdit from '../views/NoteEdit.vue'
 
 const routes = [
   {
@@ -84,6 +87,24 @@ const routes = [
         name: 'TodoList',
         component: TodoList,
         meta: { title: '待办事项', requiresAuth: true }
+      },
+      {
+        path: 'notes',
+        name: 'NoteList',
+        component: NoteList,
+        meta: { title: '智能笔记', requiresAuth: true }
+      },
+      {
+        path: 'notes/edit/:id?',
+        name: 'NoteEdit',
+        component: NoteEdit,
+        meta: { title: '编辑笔记', requiresAuth: true }
+      },
+      {
+        path: 'notes/:id',
+        name: 'NoteDetail',
+        component: NoteDetail,
+        meta: { title: '笔记详情', requiresAuth: true }
       }
     ]
   }
@@ -95,26 +116,14 @@ const router = createRouter({
 })
 
 // 路由守卫
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const token = localStorage.getItem('token')
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
 
   if (to.meta.public) {
-    // 公开页面，已登录则跳转到首页
-    if (token) {
-      next('/')
-    } else {
-      next()
-    }
+    if (token) return '/'
   } else if (requiresAuth) {
-    // 需要登录的页面
-    if (token) {
-      next()
-    } else {
-      next('/login')
-    }
-  } else {
-    next()
+    if (!token) return '/login'
   }
 })
 

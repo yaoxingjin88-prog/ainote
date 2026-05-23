@@ -28,6 +28,7 @@ export function useUserProfile() {
     try {
       const data = await getUserProfile()
       Object.assign(user, data)
+      editForm.nickname = data.nickname || ''
       if (data.uid) {
         user.uid = data.uid
       }
@@ -80,6 +81,12 @@ export function useUserProfile() {
         await updateUserProfile({ nickname: editForm.nickname })
         user.nickname = editForm.nickname
       }
+
+      const latestProfile = await getUserProfile()
+      Object.assign(user, latestProfile)
+      editForm.nickname = latestProfile.nickname || ''
+      const cachedUser = JSON.parse(localStorage.getItem('user') || '{}')
+      localStorage.setItem('user', JSON.stringify({ ...cachedUser, ...latestProfile }))
 
       ElMessage.success('个人信息更新成功')
       return true

@@ -65,11 +65,11 @@ export function getDueReminders(userId) {
   })
 }
 
-export function submitPomodoro(userId, duration) {
+export function submitPomodoro(userId, duration, date) {
   return request({
     url: '/todo/pomodoro',
     method: 'post',
-    params: { userId, duration }
+    data: { userId, duration, date }
   })
 }
 
@@ -78,5 +78,28 @@ export function getPomodoroStats(userId) {
     url: '/todo/pomodoro/stats',
     method: 'get',
     params: { userId }
+  })
+}
+
+export function getPomodoroHistory(userId) {
+  return request({
+    url: '/todo/pomodoro/history',
+    method: 'get',
+    params: { userId }
+  })
+}
+
+export function deletePomodoroRecord(id) {
+  return request({
+    url: `/todo/pomodoro/${id}`,
+    method: 'delete'
+  })
+}
+
+export function updatePomodoroNote(id, note) {
+  return request({
+    url: `/todo/pomodoro/${id}/note`,
+    method: 'put',
+    data: { note }
   })
 }

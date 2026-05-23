@@ -34,6 +34,30 @@ router.get('/analysis/pie', async (req, res) => {
     }
 })
 
+router.get('/analysis/stats', async (req, res) => {
+    try {
+        const userId = parseInt(req.query.userId)
+        if (!userId || Number.isNaN(userId)) {
+            return res.status(400).send({ status: 1, message: '缺少 userId 参数' })
+        }
+
+        const sql = `
+            SELECT COUNT(*) as totalNotes
+            FROM notes
+            WHERE user_id = ? AND is_deleted = 0
+        `
+
+        const [results] = await db.query(sql, [userId])
+        res.send({
+            status: 0,
+            message: '获取统计数据成功',
+            data: results[0] || { totalNotes: 0 }
+        })
+    } catch (err) {
+        return res.status(500).send({ status: 1, message: '获取统计数据失败', err: err })
+    }
+})
+
 router.get('/analysis/line', async (req, res) => {
     try {
         const userId = parseInt(req.query.userId)

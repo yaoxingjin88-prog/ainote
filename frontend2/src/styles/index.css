@@ -542,3 +542,106 @@ html {
   align-items: center;
   gap: var(--space-1);
 }
+
+@media (max-width: 768px) {
+  html, body {
+    overflow: hidden;
+  }
+
+  .page-container,
+  .data-analysis,
+  .todo-list,
+  .reminder,
+  .profile-page,
+  .settings-page,
+  .category-manage,
+  .recycle-bin,
+  .pomodoro-page,
+  .note-page,
+  .note-detail,
+  .note-edit {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .content-grid,
+  .content-grid--wide {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .page-header,
+  .filter-bar,
+  .toolbar,
+  .account-info,
+  .setting-item,
+  .task-card,
+  .reminder-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .el-row {
+    row-gap: 12px;
+  }
+
+  .el-col {
+    max-width: 100%;
+  }
+
+  .el-card__body {
+    padding: 14px !important;
+  }
+
+  .el-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 8vh auto 0 !important;
+  }
+
+  .el-dialog__body {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 16px !important;
+  }
+
+  .el-table {
+    width: 100% !important;
+  }
+
+  .el-table__inner-wrapper,
+  .el-table__body-wrapper {
+    overflow-x: auto;
+  }
+
+  .el-form-item {
+    margin-bottom: 16px;
+  }
+
+  .el-button {
+    min-height: 36px;
+  }
+
+  .el-button + .el-button {
+    margin-left: 0;
+  }
+
+  .el-input,
+  .el-select,
+  .el-date-editor,
+  .el-textarea {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .el-card__body {
+    padding: 12px !important;
+  }
+
+  .el-message-box {
+    width: calc(100vw - 24px) !important;
+  }
+}

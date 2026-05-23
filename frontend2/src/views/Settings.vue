@@ -7,7 +7,7 @@ import {
   Notebook, Postcard
 } from '@element-plus/icons-vue'
 
-const { theme: currentTheme, animations, setAnimations, setTheme: applyTheme } = useTheme()
+const { theme: currentTheme, animations, autoSave, lineNumbers, wordWrap, setAnimations, setAutoSave, setLineNumbers, setWordWrap, setTheme: applyTheme } = useTheme()
 
 const appInfo = {
   version: '1.0.0',
@@ -24,9 +24,9 @@ const settings = reactive({
   },
   editor: {
     defaultMode: 'wysiwyg',
-    autoSave: true,
-    lineNumbers: false,
-    wordWrap: true
+    autoSave: autoSave.value,
+    lineNumbers: lineNumbers.value,
+    wordWrap: wordWrap.value
   },
   notifications: {
     email: true,
@@ -45,9 +45,33 @@ watch(() => settings.appearance.animations, (val) => {
   setAnimations(val)
 })
 
+// 同步自动保存开关状态
+watch(() => settings.editor.autoSave, (val) => {
+  setAutoSave(val)
+})
+
+// 同步行号开关状态
+watch(() => settings.editor.lineNumbers, (val) => {
+  setLineNumbers(val)
+})
+
+// 同步自动换行开关状态
+watch(() => settings.editor.wordWrap, (val) => {
+  setWordWrap(val)
+})
+
 // 从 store 同步到本地
 watch(animations, (val) => {
   settings.appearance.animations = val
+})
+watch(autoSave, (val) => {
+  settings.editor.autoSave = val
+})
+watch(lineNumbers, (val) => {
+  settings.editor.lineNumbers = val
+})
+watch(wordWrap, (val) => {
+  settings.editor.wordWrap = val
 })
 
 const setTheme = (theme) => {
@@ -229,41 +253,6 @@ const setTheme = (theme) => {
           </div>
         </el-card>
 
-        <!-- 关于 -->
-        <el-card class="setting-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <el-icon :size="18" color="#64748b"><Postcard /></el-icon>
-              <span>关于</span>
-            </div>
-          </template>
-
-          <div class="about-info">
-            <div class="app-logo">
-              <div class="logo-icon">
-                <el-icon :size="24" color="white"><Notebook /></el-icon>
-              </div>
-              <h3>星记</h3>
-            </div>
-
-            <div class="info-list">
-              <div class="info-row">
-                <span class="info-label">版本号</span>
-                <span class="info-value">v{{ appInfo.version }}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">构建时间</span>
-                <span class="info-value">{{ appInfo.buildTime }}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">技术栈</span>
-                <span class="info-value">{{ appInfo.techStack }}</span>
-              </div>
-            </div>
-
-            <p class="copyright">Copyright © 2026 星记团队</p>
-          </div>
-        </el-card>
       </div>
     </div>
   </div>

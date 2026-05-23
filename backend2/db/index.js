@@ -4,7 +4,7 @@ const pool = mysql.createPool({
   host: 'localhost',
   user: 'root',
   password: '123456',
-  database: 'vue3_1pro',
+  database: 'biji',
   waitForConnections: true,
   connectionLimit: 10,
 });

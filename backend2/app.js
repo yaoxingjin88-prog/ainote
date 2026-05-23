@@ -14,6 +14,7 @@ const catemanage = require('./routes/CateManage');
 const recybin = require('./routes/RecyBin');
 const analysis = require('./routes/Analysis');
 const todos = require('./routes/todos');
+const notes = require('./routes/notes');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/catemanage', catemanage);
 app.use('/api/recybin', recybin);
 app.use('/api', analysis);
 app.use('/api/todo', todos);
+app.use('/api/notes', notes);
 
 
 app.listen(3000, () => {

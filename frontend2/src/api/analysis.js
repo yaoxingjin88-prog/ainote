@@ -23,3 +23,11 @@ export function getBarAnalysis(userId) {
     params: { userId }
   })
 }
+
+export function getStatsAnalysis(userId) {
+  return request({
+    url: '/analysis/stats',
+    method: 'get',
+    params: { userId }
+  })
+}

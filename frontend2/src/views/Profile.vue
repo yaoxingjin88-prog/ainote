@@ -25,6 +25,9 @@ const { preview: avatarPreview, fileInput, trigger: triggerAvatarUpload, handleC
 const devices = ref([])
 const loadingDevices = ref(false)
 
+// 头像缓存版本号，上传后更新以刷新缓存
+const avatarVersion = ref(Date.now())
+
 // 存储空间管理
 const storage = ref({
   total: 10,
@@ -91,8 +94,9 @@ onMounted(() => {
 const handleSaveProfile = async () => {
   const success = await saveProfile(avatarPreview.value)
   if (success) {
-    // 保存成功后清空预览，下次加载会从服务器获取
+    // 保存成功后清空预览，更新版本号刷新头像缓存
     avatarPreview.value = ''
+    avatarVersion.value = Date.now()
   }
 }
 
@@ -107,7 +111,8 @@ const getAvatarUrl = () => {
   if (avatarPreview.value) return avatarPreview.value
   if (user.avatar) {
     // 如果是相对路径，拼接完整URL
-    return user.avatar.startsWith('http') ? user.avatar : `http://localhost:3000${user.avatar}`
+    const base = user.avatar.startsWith('http') ? user.avatar : `http://localhost:3000${user.avatar}`
+    return `${base}?t=${avatarVersion.value}`
   }
   return `https://placehold.co/150x150/1e293b/ffffff?text=${user.nickname?.charAt(0) || '?'}`
 }
